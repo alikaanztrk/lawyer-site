@@ -138,39 +138,92 @@ export default function Header() {
           </div>
 
           {/* Mobile Menu Button */}
-          <button
+          <motion.button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="lg:hidden p-2 text-slate-700 hover:text-slate-900"
+            className="lg:hidden p-2 text-slate-700 hover:text-slate-900 transition-colors duration-200"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
           >
-            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+            <motion.div
+              animate={{ rotate: isMenuOpen ? 180 : 0 }}
+              transition={{ duration: 0.3, ease: "easeInOut" }}
+            >
+              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </motion.div>
+          </motion.button>
         </div>
 
         {/* Mobile Menu */}
-        {isMenuOpen && (
-          <div className="lg:hidden mt-4 pb-4 border-t border-slate-200">
-            <nav className="flex flex-col space-y-4 pt-4">
-              {navigation.map((item) => (
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ 
+            height: isMenuOpen ? "auto" : 0,
+            opacity: isMenuOpen ? 1 : 0
+          }}
+          transition={{ 
+            duration: 0.4,
+            ease: "easeInOut",
+            opacity: { duration: 0.2, delay: isMenuOpen ? 0.1 : 0 }
+          }}
+          className="lg:hidden overflow-hidden border-t border-slate-200"
+        >
+          <motion.nav 
+            initial={{ y: -20 }}
+            animate={{ y: isMenuOpen ? 0 : -20 }}
+            transition={{ duration: 0.3, delay: isMenuOpen ? 0.2 : 0 }}
+            className="flex flex-col space-y-4 pt-6 pb-4 px-2"
+          >
+            {navigation.map((item, index) => (
+              <motion.div
+                key={item.name}
+                initial={{ x: -20, opacity: 0 }}
+                animate={{ 
+                  x: isMenuOpen ? 0 : -20,
+                  opacity: isMenuOpen ? 1 : 0
+                }}
+                transition={{ 
+                  duration: 0.3,
+                  delay: isMenuOpen ? 0.1 + (index * 0.05) : 0,
+                  ease: "easeOut"
+                }}
+                whileHover={{ x: 4 }}
+                whileTap={{ scale: 0.98 }}
+              >
                 <Link
-                  key={item.name}
                   href={item.href}
-                  className="text-slate-700 hover:text-slate-900 font-medium"
+                  className="text-slate-700 hover:text-slate-900 font-medium py-2 px-3 rounded-lg hover:bg-slate-50 transition-all duration-200 block"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   {item.name}
                 </Link>
-              ))}
+              </motion.div>
+            ))}
+            <motion.div
+              initial={{ x: -20, opacity: 0 }}
+              animate={{ 
+                x: isMenuOpen ? 0 : -20,
+                opacity: isMenuOpen ? 1 : 0
+              }}
+              transition={{ 
+                duration: 0.3,
+                delay: isMenuOpen ? 0.1 + (navigation.length * 0.05) : 0,
+                ease: "easeOut"
+              }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="mt-4"
+            >
               <Link
                 href="/randevu"
-                className="bg-blue-500 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-600 transition-colors text-center flex items-center justify-center"
+                className="bg-blue-500 text-white px-6 py-3 rounded-xl font-medium hover:bg-blue-600 transition-all duration-300 text-center flex items-center justify-center shadow-lg hover:shadow-xl"
                 onClick={() => setIsMenuOpen(false)}
               >
                 <Calendar className="w-4 h-4 mr-2" />
                 Randevu Talep Et
               </Link>
-            </nav>
-          </div>
-        )}
+            </motion.div>
+          </motion.nav>
+        </motion.div>
       </div>
     </motion.header>
   );
