@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Menu, X, Phone, Mail, Calendar } from 'lucide-react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 
@@ -80,9 +81,14 @@ export default function Header() {
         <div className="flex justify-between items-center">
           {/* Logo */}
           <Link href="/" className="flex items-center">
-            <div className="text-2xl font-bold text-slate-900">
-                              <span className="text-slate-600">Av.</span> Işıl Bengisu Akpınar
-            </div>
+            <Image
+              src="/images/sitelogo.svg"
+              alt="Akpınar Hukuk Bürosu"
+              width={270}
+              height={90}
+              className="h-22 w-auto"
+              priority
+            />
           </Link>
 
           {/* Desktop Navigation */}
