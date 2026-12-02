@@ -65,34 +65,8 @@ main :where(section, article) > :where(h1, h2) { text-wrap: balance; }
   gap: 1.5rem;
 }
 
-.site-brand {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: .7rem;
-  font-family: var(--office-serif);
-  font-size: 1.55rem;
-  font-weight: 700;
-  line-height: .95;
-  text-decoration: none;
-}
-
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border: 1px solid #a78658;
-  color: #755632;
-  font-style: italic;
-  font-size: 1.85rem;
-}
-
-.site-brand small {
-  display: block;
-  margin-top: .24rem;
-  font: 500 .71rem / 1.2 var(--office-sans);
-}
+.site-brand { flex: none; display: block; }
+.site-brand img { width: clamp(10.25rem, 16.5vw, 14rem); height: auto; }
 
 .site-nav {
   display: flex;
@@ -254,13 +228,11 @@ main :where(section, article) > :where(h1, h2) { text-wrap: balance; }
 }
 
 .footer-main { display: grid; grid-template-columns: 1.05fr 1fr 1fr; gap: 1.8rem; padding-bottom: 2rem; }
-.site-footer .site-brand { color: #f4ebe0; }
-.site-footer .brand-mark { color: var(--office-brass); }
-.footer-main p { margin-top: 1.15rem; }
+.site-footer .footer-name { color: #f4ebe0; font: 650 1.65rem / 1.1 var(--office-serif); }
 .footer-main h2 { color: #f4ebe0; font-size: .95rem; font-weight: 700; margin-bottom: .75rem; }
-.footer-main div > a:not(.site-brand) { display: block; width: fit-content; padding-block: .3rem; overflow-wrap: anywhere; }
+.footer-main div > a:not(.footer-name) { display: block; width: fit-content; padding-block: .3rem; overflow-wrap: anywhere; }
 .footer-main address { margin-top: .35rem; font-style: normal; line-height: 1.55; }
-.site-footer a:not(.site-brand):hover { color: #fff; text-decoration: underline; text-underline-offset: .2em; }
+.site-footer a:not(.footer-name):hover { color: #fff; text-decoration: underline; text-underline-offset: .2em; }
 .footer-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .7rem 1.5rem; border-top: 1px solid #55493a; padding-block: 1rem; }
 .footer-bottom nav { display: flex; flex-wrap: wrap; gap: .7rem 1.2rem; }
 
@@ -280,6 +252,7 @@ main :where(section, article) > :where(h1, h2) { text-wrap: balance; }
 
 @media (max-width: 940px) {
   .header-inner { min-height: 4.5rem; }
+  .site-brand img { width: 11rem; }
   .menu-toggle {
     display: grid;
     place-items: center;

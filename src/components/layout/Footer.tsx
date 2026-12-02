@@ -9,11 +9,7 @@ export default function Footer() {
       <div className="site-frame">
         <div className="footer-main">
           <div>
-            <Link href="/" className="site-brand">
-              <span className="brand-mark" aria-hidden="true">A</span>
-              <span>Akpınar<small>Hukuk Bürosu</small></span>
-            </Link>
-            <p>{avukat.ad_soyad}</p>
+            <Link href="/" className="footer-name">{avukat.ad_soyad}</Link>
           </div>
           <div>
             <h2>Site</h2>

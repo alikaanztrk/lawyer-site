@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
@@ -29,8 +30,7 @@ export default function Header() {
       <a href="#icerik" className="skip-link">İçeriğe geç</a>
       <div className="site-frame header-inner">
         <Link className="site-brand" href="/" onClick={() => setOpenPath(null)}>
-          <span className="brand-mark" aria-hidden="true">A</span>
-          <span>Akpınar<small>Hukuk Bürosu</small></span>
+          <Image src="/images/sitelogo.svg" alt="Akpınar Hukuk Bürosu" width={402} height={148} loading="eager" />
         </Link>
         <button
           type="button"
