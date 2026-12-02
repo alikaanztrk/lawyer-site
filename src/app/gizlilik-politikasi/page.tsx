@@ -83,7 +83,6 @@ export default function GizlilikPolitikasiPage() {
             <h3 className="text-xl font-semibold text-slate-800 mb-3">4.1 Çerez Türleri</h3>
             <ul className="list-disc pl-6 space-y-2 text-slate-700 mb-4">
               <li><strong>Zorunlu Çerezler:</strong> Web sitesinin temel işlevleri için gerekli</li>
-              <li><strong>Analitik Çerezler:</strong> Site performansının analizi için</li>
               <li><strong>İşlevsel Çerezler:</strong> Tercihlerinizin hatırlanması için</li>
             </ul>
 
@@ -154,9 +153,8 @@ export default function GizlilikPolitikasiPage() {
               Web sitemizde kullandığımız üçüncü taraf hizmetleri:
             </p>
             <ul className="list-disc pl-6 space-y-2 text-slate-700">
-              <li><strong>Google Analytics:</strong> Web sitesi trafiği analizi</li>
-              <li><strong>Google Maps:</strong> Harita ve konum hizmetleri</li>
-              <li><strong>reCAPTCHA:</strong> Spam koruması</li>
+              <li><strong>Google Maps:</strong> Yol tarifi bağlantısı</li>
+              <li><strong>Resend:</strong> Randevu e-postalarının iletilmesi</li>
             </ul>
             <p className="text-slate-700 leading-relaxed mt-4">
               Bu hizmetlerin kendi gizlilik politikaları bulunmaktadır ve bu politikalar bizim 

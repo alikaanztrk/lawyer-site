@@ -1,293 +1,84 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { z } from 'zod';
+import avukat from '@/data/avukat-bilgileri.json';
+import { aciliyetDurumlari, gorusmeTurleri, hukukAlanlari, istanbulBugun, saatler } from '@/utils/randevu';
 
-export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json();
-    const { ad, telefon, email, hukukAlani, tarih, saat, gorusmeTuru, durum, aciliyet } = body;
+const randevuSchema = z.object({
+  ad: z.string().trim().min(2).max(100).regex(/^[^\r\n]+$/),
+  telefon: z.string().trim().min(7).max(25).regex(/^[+\d ().-]+$/),
+  email: z.email().max(254),
+  hukukAlani: z.enum(Object.keys(hukukAlanlari) as (keyof typeof hukukAlanlari)[]),
+  tarih: z.iso.date().refine((value) => value >= istanbulBugun()),
+  saat: z.enum(saatler),
+  gorusmeTuru: z.enum(Object.keys(gorusmeTurleri) as (keyof typeof gorusmeTurleri)[]),
+  durum: z.string().trim().min(1).max(1000),
+  aciliyet: z.enum(Object.keys(aciliyetDurumlari) as (keyof typeof aciliyetDurumlari)[]).or(z.literal('')).optional(),
+  kvkk: z.literal('on'),
+});
 
-    // Form verilerini doğrula
-    if (!ad || !telefon || !email || !hukukAlani || !tarih || !saat || !gorusmeTuru || !durum) {
-      return NextResponse.json(
-        { error: 'Gerekli alanlar eksik' },
-        { status: 400 }
-      );
-    }
+const unavailable = 'Randevu formu üzerinden gönderim yapılamadı. Lütfen büroyu telefonla arayın.';
 
-    // Hukuk alanı mapping
-    const hukukAlanlari: { [key: string]: string } = {
-      'sigorta': 'Sigorta Hukuku',
-      'ceza': 'Ceza Hukuku',
-      'is': 'İş Hukuku',
-      'ticaret': 'Ticaret Hukuku',
-      'miras': 'Miras Hukuku',
-      'saglik': 'Sağlık Hukuku',
-      'gayrimenkul': 'Gayrimenkul Hukuku',
-      'kira': 'Kira Hukuku',
-      'kisiler': 'Kişiler Hukuku',
-      'aile': 'Aile Hukuku',
-      'esya': 'Eşya Hukuku',
-      'borclar': 'Borçlar Hukuku',
-      'tuketici': 'Tüketici Hukuku',
-      'idare': 'İdare Hukuku',
-      'fikri': 'Fikri ve Sınai Haklar Hukuku',
-      'icra': 'İcra İflas Hukuku'
-    };
-
-    // Görüşme türü mapping
-    const gorusmeTurleri: { [key: string]: string } = {
-      'yuz-yuze': 'Yüz Yüze Görüşme (Ofiste)',
-      'video': 'Video Görüşme (Online)',
-      'telefon': 'Telefon Görüşmesi'
-    };
-
-    // Aciliyet mapping
-    const aciliyetDurumlari: { [key: string]: string } = {
-      'cok-acil': 'Çok Acil (24 saat içinde)',
-      'acil': 'Acil (2-3 gün içinde)',
-      'normal': 'Normal (1 hafta içinde)',
-      '': 'Belirtilmemiş'
-    };
-
-    // E-posta HTML içeriği
-    const emailHtml = `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <meta charset="utf-8">
-          <style>
-            body {
-              font-family: Arial, sans-serif;
-              line-height: 1.6;
-              color: #333;
-              max-width: 600px;
-              margin: 0 auto;
-              padding: 20px;
-            }
-            .header {
-              background: linear-gradient(135deg, #1e3a8a, #3b82f6);
-              color: white;
-              padding: 20px;
-              border-radius: 10px 10px 0 0;
-              text-align: center;
-            }
-            .content {
-              background: #f8fafc;
-              padding: 30px;
-              border-radius: 0 0 10px 10px;
-              border: 1px solid #e2e8f0;
-            }
-            .info-grid {
-              display: grid;
-              gap: 15px;
-              margin: 20px 0;
-            }
-            .info-item {
-              background: white;
-              padding: 15px;
-              border-radius: 8px;
-              border-left: 4px solid #3b82f6;
-            }
-            .label {
-              font-weight: bold;
-              color: #1e3a8a;
-              margin-bottom: 5px;
-            }
-            .urgent {
-              background: #fef2f2;
-              border-left-color: #ef4444;
-            }
-            .durum-box {
-              background: white;
-              padding: 20px;
-              border-radius: 8px;
-              margin: 20px 0;
-              border: 1px solid #e2e8f0;
-            }
-          </style>
-        </head>
-        <body>
-          <div class="header">
-            <h1>🏛️ Yeni Randevu Talebi</h1>
-            <p>Akpınar Hukuk Bürosu</p>
-          </div>
-          
-          <div class="content">
-            <h2>Müvekkil Bilgileri</h2>
-            
-            <div class="info-grid">
-              <div class="info-item">
-                <div class="label">👤 Ad Soyad:</div>
-                <div>${ad}</div>
-              </div>
-              
-              <div class="info-item">
-                <div class="label">📞 Telefon:</div>
-                <div>${telefon}</div>
-              </div>
-              
-              <div class="info-item">
-                <div class="label">📧 E-posta:</div>
-                <div>${email}</div>
-              </div>
-              
-              <div class="info-item">
-                <div class="label">⚖️ Hukuk Alanı:</div>
-                <div>${hukukAlanlari[hukukAlani] || hukukAlani}</div>
-              </div>
-            </div>
-
-            <h2>Randevu Detayları</h2>
-            
-            <div class="info-grid">
-              <div class="info-item">
-                <div class="label">📅 Tarih:</div>
-                <div>${new Date(tarih).toLocaleDateString('tr-TR', {
-                  weekday: 'long',
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric'
-                })}</div>
-              </div>
-              
-              <div class="info-item">
-                <div class="label">🕐 Saat:</div>
-                <div>${saat}</div>
-              </div>
-              
-              <div class="info-item">
-                <div class="label">💻 Görüşme Türü:</div>
-                <div>${gorusmeTurleri[gorusmeTuru] || gorusmeTuru}</div>
-              </div>
-              
-              <div class="info-item ${aciliyet === 'cok-acil' ? 'urgent' : ''}">
-                <div class="label">⚡ Aciliyet:</div>
-                <div>${aciliyetDurumlari[aciliyet || '']}</div>
-              </div>
-            </div>
-
-            <h2>Durum Açıklaması</h2>
-            <div class="durum-box">
-              <div class="label">📝 Hukuki Durum:</div>
-              <div style="white-space: pre-wrap;">${durum}</div>
-            </div>
-
-            <div style="margin-top: 30px; padding-top: 20px; border-top: 2px solid #e2e8f0; text-align: center; color: #64748b;">
-              <p><strong>Gönderim Zamanı:</strong> ${new Date().toLocaleString('tr-TR')}</p>
-              <p><small>Bu e-posta av.tr randevu sisteminden otomatik olarak gönderilmiştir.</small></p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `;
-
-    // Resend client'ı burada initialize et
-    const resend = new Resend(process.env.RESEND_API_KEY);
-
-    // E-posta gönder
-    const data = await resend.emails.send({
-      from: 'Randevu Sistemi <randevu@akpinarhukuk.av.tr>',
-      to: ['info@akpinarhukuk.av.tr'], // Buraya gerçek e-posta adresinizi yazın
-      subject: `🏛️ Yeni Randevu Talebi - ${ad} (${hukukAlanlari[hukukAlani]})`,
-      html: emailHtml,
-    });
-
-    // Müvekkile otomatik yanıt gönder
-    const confirmationHtml = `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <meta charset="utf-8">
-          <style>
-            body {
-              font-family: Arial, sans-serif;
-              line-height: 1.6;
-              color: #333;
-              max-width: 600px;
-              margin: 0 auto;
-              padding: 20px;
-            }
-            .header {
-              background: linear-gradient(135deg, #1e3a8a, #3b82f6);
-              color: white;
-              padding: 20px;
-              border-radius: 10px 10px 0 0;
-              text-align: center;
-            }
-            .content {
-              background: #f8fafc;
-              padding: 30px;
-              border-radius: 0 0 10px 10px;
-              border: 1px solid #e2e8f0;
-            }
-            .success-box {
-              background: #f0fdf4;
-              border: 1px solid #22c55e;
-              padding: 20px;
-              border-radius: 8px;
-              margin: 20px 0;
-              text-align: center;
-            }
-            .contact-info {
-              background: white;
-              padding: 20px;
-              border-radius: 8px;
-              margin: 20px 0;
-            }
-          </style>
-        </head>
-        <body>
-          <div class="header">
-            <h1>✅ Randevu Talebiniz Alındı</h1>
-            <p>Akpınar Hukuk Bürosu</p>
-          </div>
-          
-          <div class="content">
-            <div class="success-box">
-              <h2>Sayın ${ad},</h2>
-              <p>Randevu talebiniz başarıyla alınmıştır. 24 saat içinde size dönüş yapacağız.</p>
-            </div>
-            
-            <h3>Randevu Detaylarınız:</h3>
-            <ul>
-              <li><strong>Tarih:</strong> ${new Date(tarih).toLocaleDateString('tr-TR')}</li>
-              <li><strong>Saat:</strong> ${saat}</li>
-              <li><strong>Hukuk Alanı:</strong> ${hukukAlanlari[hukukAlani]}</li>
-              <li><strong>Görüşme Türü:</strong> ${gorusmeTurleri[gorusmeTuru]}</li>
-            </ul>
-            
-            <div class="contact-info">
-              <h3>Acil durumlar için:</h3>
-              <p>📞 <strong>Telefon:</strong> +90 507 112 98 98</p>
-              <p>📱 <strong>WhatsApp:</strong> +90 507 112 98 98</p>
-              <p>📧 <strong>E-posta:</strong> info@akpinarhukuk.av.tr</p>
-            </div>
-            
-            <p><small>Bu e-posta otomatik olarak gönderilmiştir. Lütfen yanıtlamayın.</small></p>
-          </div>
-        </body>
-      </html>
-    `;
-
-    // Müvekkile onay e-postası gönder
-    await resend.emails.send({
-      from: 'Akpınar Hukuk Bürosu <noreply@akpinarhukuk.av.tr>',
-      to: [email],
-      subject: '✅ Randevu Talebiniz Alındı - Akpınar Hukuk Bürosu',
-      html: confirmationHtml,
-    });
-
-    return NextResponse.json({ 
-      success: true, 
-      message: 'Randevu talebi başarıyla gönderildi',
-      data: data 
-    });
-
-  } catch (error) {
-    console.error('Randevu e-posta gönderme hatası:', error);
-    return NextResponse.json(
-      { error: 'E-posta gönderilirken bir hata oluştu' },
-      { status: 500 }
-    );
+export async function POST(request: Request) {
+  if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+    return NextResponse.json({ error: 'Geçersiz istek biçimi.' }, { status: 415 });
   }
+
+  const result = randevuSchema.safeParse(await request.json().catch(() => null));
+  if (!result.success) {
+    return NextResponse.json({ error: 'Randevu bilgilerini ve KVKK onayını kontrol edin.' }, { status: 400 });
+  }
+
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    return NextResponse.json({ error: unavailable }, { status: 503 });
+  }
+
+  const { ad, telefon, email, hukukAlani, tarih, saat, gorusmeTuru, durum, aciliyet } = result.data;
+  const tarihMetni = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeZone: 'Europe/Istanbul' }).format(new Date(tarih));
+  const konu = hukukAlanlari[hukukAlani];
+  const from = process.env.RANDEVU_FROM_EMAIL || 'Akpınar Hukuk Bürosu <randevu@akpinarhukuk.av.tr>';
+  const to = process.env.RANDEVU_TO_EMAIL || avukat.iletisim.email;
+  const resend = new Resend(apiKey);
+
+  try {
+    const delivered = await resend.emails.send({
+      from,
+      to,
+      replyTo: email,
+      subject: `Randevu talebi | ${konu}`,
+      text: [
+        `Ad soyad: ${ad}`,
+        `Telefon: ${telefon}`,
+        `E-posta: ${email}`,
+        `Çalışma alanı: ${konu}`,
+        `Tercih edilen randevu: ${tarihMetni}, ${saat} (İstanbul)`,
+        `Görüşme türü: ${gorusmeTurleri[gorusmeTuru]}`,
+        `Aciliyet: ${aciliyet ? aciliyetDurumlari[aciliyet] : 'Belirtilmedi'}`,
+        `Not: ${durum}`,
+      ].join('\n'),
+    });
+
+    if (delivered.error || !delivered.data?.id) {
+      console.error('Randevu bildirimi kabul edilmedi:', delivered.error?.name ?? 'missing_message_id');
+      return NextResponse.json({ error: unavailable }, { status: 502 });
+    }
+  } catch {
+    console.error('Randevu sağlayıcısına ulaşılamadı.');
+    return NextResponse.json({ error: unavailable }, { status: 502 });
+  }
+
+  try {
+    const confirmation = await resend.emails.send({
+      from,
+      to: email,
+      subject: 'Randevu talebiniz alındı | Akpınar Hukuk Bürosu',
+      text: `Sayın ${ad},\n\n${tarihMetni} saat ${saat} için randevu talebinizi aldık. Görüşme zamanı büro tarafından ayrıca teyit edilecektir.\n\nAkpınar Hukuk Bürosu\n${avukat.iletisim.telefon}`,
+    });
+    if (confirmation.error) console.error('Randevu teyit e-postası kabul edilmedi:', confirmation.error.name);
+  } catch {
+    console.error('Randevu teyit e-postası gönderilemedi.');
+  }
+
+  return NextResponse.json({ success: true });
 }

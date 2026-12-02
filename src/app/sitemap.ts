@@ -1,125 +1,35 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+import ayarlar from '@/data/site-ayarlari.json';
+
+const pages = [
+  '/',
+  '/hakkimizda',
+  '/hizmetlerimiz',
+  '/iletisim',
+  '/randevu',
+  '/blog',
+  '/sikca-sorulan-sorular',
+  '/hukuki-sozluk',
+  '/kvkk',
+  '/gizlilik-politikasi',
+  '/yasal-uyari',
+];
+
+const faqTopics = ['bosanma-hukuku', 'ceza-hukuku', 'is-hukuku', 'miras-hukuku', 'gayrimenkul-hukuku', 'ticaret-hukuku', 'sigorta-hukuku', 'icra-iflas'];
+const practiceAreas = [
+  'sigorta-hukuku', 'ceza-hukuku', 'medeni-hukuk', 'ticaret-hukuku', 'is-hukuku',
+  'gayrimenkul-hukuku', 'aile-hukuku', 'miras-hukuku', 'saglik-hukuku', 'kira-hukuku',
+  'kisiler-hukuku', 'esya-hukuku', 'borclar-hukuku', 'tuketici-hukuku', 'idare-hukuku',
+  'fikri-sinai-haklar', 'icra-iflas-hukuku',
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://akpinarhukuk.av.tr';
-  
-  return [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/hakkimizda`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/hizmetlerimiz`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/iletisim`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/blog`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    },
-    // Hizmet sayfaları
-    {
-      url: `${baseUrl}/hizmetlerimiz/ceza-hukuku`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/hizmetlerimiz/medeni-hukuk`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/hizmetlerimiz/ticaret-hukuku`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/hizmetlerimiz/is-hukuku`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/hizmetlerimiz/gayrimenkul-hukuku`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/hizmetlerimiz/aile-hukuku`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/hizmetlerimiz/icra-iflas-hukuku`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/hizmetlerimiz/sigorta-hukuku`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    // Blog yazıları
-    {
-      url: `${baseUrl}/blog/1`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/blog/2`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/blog/3`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly', 
-      priority: 0.6,
-    },
-    // Yasal sayfalar
-    {
-      url: `${baseUrl}/kvkk`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/gizlilik-politikasi`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/yasal-uyari`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
+  const paths = [
+    ...pages,
+    ...faqTopics.map(topic => `/sss/${topic}`),
+    ...practiceAreas.map(area => `/hizmetlerimiz/${area}`),
+    ...Array.from({ length: 12 }, (_, index) => `/blog/${index + 1}`),
   ];
+
+  return paths.map(path => ({ url: new URL(path, ayarlar.site.url).href }));
 }

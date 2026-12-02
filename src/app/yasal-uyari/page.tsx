@@ -34,8 +34,6 @@ export default function YasalUyariPage() {
                 <li><strong>Adres:</strong> Koşuyolu Mh, Salih Omurtak Sk, No:79A, 34718 Kadıköy/İstanbul</li>
                 <li><strong>Telefon:</strong> +90 507 112 98 98</li>
                 <li><strong>E-posta:</strong> info@akpinarhukuk.av.tr</li>
-                <li><strong>Baro Kayıt No:</strong> İstanbul Barosu - 12345</li>
-                <li><strong>Vergi Numarası:</strong> 1234567890</li>
               </ul>
             </div>
           </section>

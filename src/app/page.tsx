@@ -1,37 +1,58 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
 import HeroSection from '@/components/sections/HeroSection';
 import ServicesSection from '@/components/sections/ServicesSection';
-import { LocalBusinessSchema } from '@/components/seo/StructuredData';
+import avukat from '@/data/avukat-bilgileri.json';
+import ayarlar from '@/data/site-ayarlari.json';
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 export default function Home() {
+  const { adres, telefon, calisma_saatleri } = avukat.iletisim;
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'LegalService',
+    name: 'Akpınar Hukuk Bürosu',
+    url: ayarlar.site.url,
+    telephone: telefon,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: adres.sokak,
+      addressLocality: adres.ilce,
+      addressRegion: adres.il,
+      postalCode: adres.posta_kodu,
+      addressCountry: 'TR',
+    },
+  };
+
   return (
     <>
-      <LocalBusinessSchema
-        name="Av. Işıl Bengisu Akpınar Hukuk Bürosu"
-        description="İstanbul Kadıköy merkezli deneyimli avukat. Ceza, medeni, ticaret ve aile hukuku alanlarında uzman hukuki danışmanlık ve dava takip hizmetleri."
-        url="https://akpinarhukuk.av.tr"
-        telephone="+90 507 112 98 98"
-        email="info@akpinarhukuk.av.tr"
-        priceRange="₺₺"
-        areaServed="İstanbul"
-        address={{
-          streetAddress: "Koşuyolu Mh, Salih Omurtak Sk, No:79A",
-          addressLocality: "Kadıköy",
-          addressRegion: "İstanbul",
-          postalCode: "34718",
-          addressCountry: "TR"
-        }}
-        openingHours={[
-          "Monday:09:00-18:00",
-          "Tuesday:09:00-18:00", 
-          "Wednesday:09:00-18:00",
-          "Thursday:09:00-18:00",
-          "Friday:09:00-18:00",
-          "Saturday:Closed",
-          "Sunday:Closed"
-        ]}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replaceAll('<', '\\u003c') }} />
       <HeroSection />
       <ServicesSection />
+      <section className="office-resources">
+        <div className="site-frame resource-layout">
+          <h2>Hukuki Bilgiler</h2>
+          <div className="resource-links">
+            <Link href="/blog">Makaleler</Link>
+            <Link href="/sikca-sorulan-sorular">Sıkça Sorulan Sorular</Link>
+            <Link href="/hukuki-sozluk">Hukuki Sözlük</Link>
+          </div>
+        </div>
+      </section>
+      <section className="office-visit">
+        <div className="site-frame visit-layout">
+          <div>
+            <h2>Büro ve İletişim</h2>
+            <p>{adres.sokak}<br />{adres.posta_kodu} {adres.ilce} / {adres.il}</p>
+          </div>
+          <div>
+            <p>Hafta içi {calisma_saatleri.hafta_ici}</p>
+            <a href={`tel:${telefon.replaceAll(' ', '')}`}>{telefon}</a>
+          </div>
+          <Link className="office-button office-button-outline" href="/iletisim">İletişim Bilgileri</Link>
+        </div>
+      </section>
     </>
   );
 }
